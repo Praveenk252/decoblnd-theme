@@ -111,4 +111,26 @@
     </nav>
   </header>
 
+  <!-- Cart Drawer -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="<?php esc_attr_e('Shopping Cart', 'decoblnd'); ?>">
+    <div class="cart-drawer-header">
+      <h2><?php esc_html_e('Shopping Cart', 'decoblnd'); ?> (<span class="cart-count"><?php echo class_exists('WooCommerce') ? WC()->cart->get_cart_contents_count() : 0; ?></span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" aria-label="<?php esc_attr_e('Close cart', 'decoblnd'); ?>">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-content">
+      <?php if (class_exists('WooCommerce') && !WC()->cart->is_empty()) :
+        wc_get_template('cart/cart-drawer-items.php');
+      else : ?>
+        <div class="cart-drawer-empty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray-300)" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <p><?php esc_html_e('Your cart is empty', 'decoblnd'); ?></p>
+          <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="btn btn-primary"><?php esc_html_e('Start Shopping', 'decoblnd'); ?></a>
+        </div>
+      <?php endif; ?>
+    </div>
+  </aside>
+
   <div id="main-content">

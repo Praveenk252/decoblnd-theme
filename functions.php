@@ -66,6 +66,11 @@ function decoblnd_enqueue_assets() {
     wp_enqueue_script('decoblnd-navigation', get_template_directory_uri() . '/js/navigation.js', array(), DECOBLND_VERSION, true);
     wp_enqueue_script('decoblnd-main', get_template_directory_uri() . '/js/main.js', array('decoblnd-navigation'), DECOBLND_VERSION, true);
 
+    wp_localize_script('decoblnd-main', 'decoblnd_ajax', array(
+        'url'   => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('decoblnd_nonce'),
+    ));
+
     if (is_singular() && comments_open() && get_option('thread_comments')) {
         wp_enqueue_script('comment-reply');
     }
@@ -751,4 +756,417 @@ function decoblnd_gift_wrapping_checkbox() {
         </script>
         <?php
     }
+}
+
+// =============================================
+// ANNOUNCEMENT BAR
+// =============================================
+
+add_action('customize_register', 'decoblnd_announcement_bar_register');
+function decoblnd_announcement_bar_register($wp_customize) {
+    $wp_customize->add_section('decoblnd_announcement', array(
+        'title'    => esc_html__('Announcement Bar', 'decoblnd'),
+        'priority' => 25,
+    ));
+
+    $wp_customize->add_setting('decoblnd_announcement_text', array(
+        'default'           => 'Free Pan-India Shipping on orders above Rs 999 | Use code GIFT10 for 10% off first order',
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('decoblnd_announcement_text', array(
+        'label'   => 'Announcement Text',
+        'section' => 'decoblnd_announcement',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('decoblnd_announcement_bg_color', array(
+        'default'           => '#6F1D2F',
+        'sanitize_callback' => 'sanitize_hex_color',
+    ));
+    $wp_customize->add_control('decoblnd_announcement_bg_color', array(
+        'label'   => 'Background Color',
+        'section' => 'decoblnd_announcement',
+        'type'    => 'color',
+    ));
+
+    $wp_customize->add_setting('decoblnd_announcement_enabled', array(
+        'default'           => 1,
+        'sanitize_callback' => 'absint',
+    ));
+    $wp_customize->add_control('decoblnd_announcement_enabled', array(
+        'label'   => 'Show Announcement Bar',
+        'section' => 'decoblnd_announcement',
+        'type'    => 'checkbox',
+    ));
+}
+
+// =============================================
+// HERO SECTION SETTINGS
+// =============================================
+
+add_action('customize_register', 'decoblnd_hero_register');
+function decoblnd_hero_register($wp_customize) {
+    $wp_customize->add_section('decoblnd_hero', array(
+        'title'    => esc_html__('Hero Section', 'decoblnd'),
+        'priority' => 26,
+    ));
+
+    $wp_customize->add_setting('decoblnd_hero_image', array(
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ));
+    $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'decoblnd_hero_image', array(
+        'label'   => 'Hero Background Image',
+        'section' => 'decoblnd_hero',
+    )));
+
+    $wp_customize->add_setting('decoblnd_hero_title', array(
+        'default'           => 'Personalised Gifts That Tell Your Story',
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('decoblnd_hero_title', array(
+        'label'   => 'Hero Title',
+        'section' => 'decoblnd_hero',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('decoblnd_hero_desc', array(
+        'default'           => 'Unique customised gifts for every occasion. Made in India, delivered with care.',
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ));
+    $wp_customize->add_control('decoblnd_hero_desc', array(
+        'label'   => 'Hero Description',
+        'section' => 'decoblnd_hero',
+        'type'    => 'textarea',
+    ));
+}
+
+// =============================================
+// CART DRAWER (AJAX)
+// =============================================
+
+add_action('wp_ajax_decoblnd_get_cart', 'decoblnd_get_cart_ajax');
+add_action('wp_ajax_nopriv_decoblnd_get_cart', 'decoblnd_get_cart_ajax');
+function decoblnd_get_cart_ajax() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    ob_start();
+    if (WC()->cart->is_empty()) {
+        echo '<div class="cart-drawer-empty"><p>' . esc_html__('Your cart is empty', 'decoblnd') . '</p></div>';
+    } else {
+        wc_get_template('cart/cart-drawer-items.php');
+    }
+    $html = ob_get_clean();
+
+    wp_send_json_success(array(
+        'html'     => $html,
+        'count'    => WC()->cart->get_cart_contents_count(),
+        'subtotal' => WC()->cart->get_cart_subtotal(),
+        'total'    => WC()->cart->get_total(),
+    ));
+}
+
+add_action('wp_ajax_decoblnd_add_to_cart_drawer', 'decoblnd_add_to_cart_drawer');
+add_action('wp_ajax_nopriv_decoblnd_add_to_cart_drawer', 'decoblnd_add_to_cart_drawer');
+function decoblnd_add_to_cart_drawer() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    $product_id = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
+    $quantity   = isset($_POST['quantity']) ? absint($_POST['quantity']) : 1;
+
+    if (!$product_id) {
+        wp_send_json_error(array('message' => __('Invalid product.', 'decoblnd')));
+    }
+
+    $added = WC()->cart->add_to_cart($product_id, $quantity);
+
+    if ($added) {
+        do_action('woocommerce_ajax_added_to_cart', $product_id);
+        wp_send_json_success(array(
+            'message' => __('Item added to cart!', 'decoblnd'),
+            'count'   => WC()->cart->get_cart_contents_count(),
+        ));
+    } else {
+        wp_send_json_error(array('message' => __('Could not add to cart.', 'decoblnd')));
+    }
+}
+
+add_action('wp_ajax_decoblnd_remove_from_cart', 'decoblnd_remove_from_cart_ajax');
+add_action('wp_ajax_nopriv_decoblnd_remove_from_cart', 'decoblnd_remove_from_cart_ajax');
+function decoblnd_remove_from_cart_ajax() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    $cart_item_key = isset($_POST['cart_item_key']) ? sanitize_text_field($_POST['cart_item_key']) : '';
+    if ($cart_item_key) {
+        WC()->cart->remove_cart_item($cart_item_key);
+    }
+
+    wp_send_json_success(array(
+        'count'    => WC()->cart->get_cart_contents_count(),
+        'subtotal' => WC()->cart->get_cart_subtotal(),
+    ));
+}
+
+add_action('wp_ajax_decoblnd_update_cart_qty', 'decoblnd_update_cart_qty_ajax');
+add_action('wp_ajax_nopriv_decoblnd_update_cart_qty', 'decoblnd_update_cart_qty_ajax');
+function decoblnd_update_cart_qty_ajax() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    $cart_item_key = isset($_POST['cart_item_key']) ? sanitize_text_field($_POST['cart_item_key']) : '';
+    $quantity      = isset($_POST['quantity']) ? absint($_POST['quantity']) : 1;
+
+    if ($cart_item_key && $quantity > 0) {
+        WC()->cart->set_quantity($cart_item_key, $quantity);
+    }
+
+    ob_start();
+    wc_get_template('cart/cart-drawer-items.php');
+    $html = ob_get_clean();
+
+    wp_send_json_success(array(
+        'html'     => $html,
+        'count'    => WC()->cart->get_cart_contents_count(),
+        'subtotal' => WC()->cart->get_cart_subtotal(),
+        'total'    => WC()->cart->get_total(),
+    ));
+}
+
+// =============================================
+// WISHLIST SYSTEM
+// =============================================
+
+function decoblnd_get_wishlist() {
+    if (is_user_logged_in()) {
+        $wishlist = get_user_meta(get_current_user_id(), '_decoblnd_wishlist', true);
+        return is_array($wishlist) ? $wishlist : array();
+    }
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    return isset($_SESSION['decoblnd_wishlist']) ? $_SESSION['decoblnd_wishlist'] : array();
+}
+
+function decoblnd_save_wishlist($wishlist) {
+    if (is_user_logged_in()) {
+        update_user_meta(get_current_user_id(), '_decoblnd_wishlist', $wishlist);
+    } else {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $_SESSION['decoblnd_wishlist'] = $wishlist;
+    }
+}
+
+add_action('wp_ajax_decoblnd_toggle_wishlist', 'decoblnd_toggle_wishlist_ajax');
+add_action('wp_ajax_nopriv_decoblnd_toggle_wishlist', 'decoblnd_toggle_wishlist_ajax');
+function decoblnd_toggle_wishlist_ajax() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    $product_id = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
+    if (!$product_id) wp_send_json_error();
+
+    $wishlist = decoblnd_get_wishlist();
+    $key = array_search($product_id, $wishlist);
+
+    if ($key !== false) {
+        unset($wishlist[$key]);
+        $in_wishlist = false;
+    } else {
+        $wishlist[] = $product_id;
+        $in_wishlist = true;
+    }
+
+    decoblnd_save_wishlist(array_values($wishlist));
+    wp_send_json_success(array(
+        'in_wishlist' => $in_wishlist,
+        'count'       => count($wishlist),
+    ));
+}
+
+add_action('wp_ajax_decoblnd_get_wishlist_count', 'decoblnd_get_wishlist_count');
+add_action('wp_ajax_nopriv_decoblnd_get_wishlist_count', 'decoblnd_get_wishlist_count');
+function decoblnd_get_wishlist_count() {
+    $wishlist = decoblnd_get_wishlist();
+    wp_send_json_success(array('count' => count($wishlist)));
+}
+
+add_filter('woocommerce_add_to_cart_fragments', 'decoblnd_wishlist_fragment');
+function decoblnd_wishlist_fragment($fragments) {
+    ob_start();
+    $count = count(decoblnd_get_wishlist());
+    ?>
+    <a class="wishlist-link" href="<?php echo esc_url(home_url('/wishlist/')); ?>">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span class="wishlist-count"><?php echo $count; ?></span>
+    </a>
+    <?php
+    $fragments['a.wishlist-link'] = ob_get_clean();
+    return $fragments;
+}
+
+// =============================================
+// QUICK VIEW AJAX
+// =============================================
+
+add_action('wp_ajax_decoblnd_quick_view', 'decoblnd_quick_view_ajax');
+add_action('wp_ajax_nopriv_decoblnd_quick_view', 'decoblnd_quick_view_ajax');
+function decoblnd_quick_view_ajax() {
+    check_ajax_referer('decoblnd_nonce', 'nonce');
+
+    $product_id = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
+    if (!$product_id) wp_send_json_error();
+
+    global $product;
+    $product = wc_get_product($product_id);
+    if (!$product) wp_send_json_error();
+
+    ob_start();
+    ?>
+    <div class="quick-view-modal" role="dialog" aria-label="<?php esc_attr_e('Quick View', 'decoblnd'); ?>">
+      <div class="quick-view-content">
+        <button class="quick-view-close" aria-label="<?php esc_attr_e('Close', 'decoblnd'); ?>">&times;</button>
+        <div class="quick-view-grid">
+          <div class="quick-view-gallery">
+            <?php
+            $image_id = $product->get_image_id();
+            if ($image_id) {
+                echo wp_get_attachment_image($image_id, 'decoblnd-product', false, array('class' => 'quick-view-image'));
+            } else {
+                echo wc_placeholder_img('decoblnd-product');
+            }
+            ?>
+          </div>
+          <div class="quick-view-info">
+            <h2 class="quick-view-title"><?php echo esc_html($product->get_name()); ?></h2>
+            <div class="quick-view-price"><?php echo $product->get_price_html(); ?></div>
+            <div class="quick-view-short-description">
+              <?php echo wp_kses_post($product->get_short_description()); ?>
+            </div>
+            <?php if ($product->is_in_stock()) : ?>
+              <div class="quick-view-actions">
+                <a href="<?php echo esc_url($product->add_to_cart_url()); ?>" class="btn btn-primary quick-view-add-to-cart" data-product-id="<?php echo esc_attr($product_id); ?>">
+                  <?php esc_html_e('Add to Cart', 'decoblnd'); ?>
+                </a>
+                <a href="<?php echo esc_url($product->get_permalink()); ?>" class="btn btn-outline">
+                  <?php esc_html_e('View Details', 'decoblnd'); ?>
+                </a>
+              </div>
+            <?php else : ?>
+              <p class="out-of-stock"><?php esc_html_e('Out of stock', 'decoblnd'); ?></p>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+    <?php
+    $html = ob_get_clean();
+
+    wp_send_json_success(array('html' => $html));
+}
+
+// =============================================
+// WISHLIST PAGE TEMPLATE
+// =============================================
+
+add_filter('template_include', 'decoblnd_wishlist_template');
+function decoblnd_wishlist_template($template) {
+    if (is_page('wishlist')) {
+        $custom = locate_template('template-wishlist.php');
+        if ($custom) return $custom;
+    }
+    return $template;
+}
+
+// =============================================
+// MOBILE STICKY CTA & WHATSAPP
+// =============================================
+
+add_action('wp_footer', 'decoblnd_mobile_sticky_cta');
+function decoblnd_mobile_sticky_cta() {
+    $whatsapp = get_theme_mod('decoblnd_whatsapp', '+919876543210');
+    ?>
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/<?php echo esc_attr(preg_replace('/[^0-9]/', '', $whatsapp)); ?>?text=<?php echo urlencode('Hi! I need help with my order.'); ?>"
+       class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e('Chat on WhatsApp', 'decoblnd'); ?>">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <!-- Mobile Sticky CTA Bar -->
+    <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+      <div class="mobile-sticky-price">
+        <?php if (is_product()) : ?>
+          <?php global $product; if ($product) echo $product->get_price_html(); ?>
+        <?php endif; ?>
+      </div>
+      <a href="<?php echo is_product() ? esc_url(add_to_cart_url()) : esc_url(wc_get_page_permalink('shop')); ?>"
+         class="mobile-sticky-btn" id="mobile-sticky-add-to-cart">
+        <?php esc_html_e('Add to Cart', 'decoblnd'); ?>
+      </a>
+    </div>
+
+    <script>
+    (function() {
+      var bar = document.getElementById('mobile-sticky-bar');
+      if (!bar) return;
+
+      var lastScroll = 0;
+      window.addEventListener('scroll', function() {
+        var st = window.pageYOffset;
+        if (st > 400) {
+          bar.classList.add('visible');
+        } else {
+          bar.classList.remove('visible');
+        }
+        lastScroll = st;
+      });
+    })();
+    </script>
+    <?php
+}
+
+// =============================================
+// AJAX ADD TO CART FRAGMENTS
+// =============================================
+
+add_filter('woocommerce_add_to_cart_fragments', 'decoblnd_cart_drawer_fragment');
+function decoblnd_cart_drawer_fragment($fragments) {
+    ob_start();
+    ?>
+    <span class="cart-count" id="cart-count-bubble"><?php echo WC()->cart->get_cart_contents_count(); ?></span>
+    <?php
+    $fragments['span.cart-count'] = ob_get_clean();
+    return $fragments;
+}
+
+// =============================================
+// INDIA-SPECIFIC PAYMENT BADGES
+// =============================================
+
+add_action('woocommerce_after_add_to_cart_form', 'decoblnd_payment_badges');
+function decoblnd_payment_badges() {
+    ?>
+    <div class="payment-badges">
+      <div class="payment-badges-title"><?php esc_html_e('We Accept', 'decoblnd'); ?></div>
+      <div class="payment-icons">
+        <span class="payment-icon" title="UPI">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#6B2FA0"/><text x="16" y="14" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">UPI</text></svg>
+        </span>
+        <span class="payment-icon" title="Paytm">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#00BAF2"/><text x="16" y="14" text-anchor="middle" fill="#fff" font-size="6" font-weight="bold">Paytm</text></svg>
+        </span>
+        <span class="payment-icon" title="PhonePe">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#5F259F"/><text x="16" y="14" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="bold">PhonePe</text></svg>
+        </span>
+        <span class="payment-icon" title="Google Pay">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#fff" stroke="#ddd"/><text x="16" y="14" text-anchor="middle" fill="#333" font-size="5" font-weight="bold">GPay</text></svg>
+        </span>
+        <span class="payment-icon" title="Visa">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#1A1F71"/><text x="16" y="14" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">Visa</text></svg>
+        </span>
+        <span class="payment-icon" title="Mastercard">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#2D2D2D"/><circle cx="12" cy="10" r="6" fill="#EB001B" opacity="0.8"/><circle cx="20" cy="10" r="6" fill="#F79E1B" opacity="0.8"/></svg>
+        </span>
+        <span class="payment-icon" title="COD Available">
+          <svg width="32" height="20" viewBox="0 0 32 20"><rect width="32" height="20" rx="3" fill="#2E7D32"/><text x="16" y="14" text-anchor="middle" fill="#fff" font-size="6" font-weight="bold">COD</text></svg>
+        </span>
+      </div>
+      <p class="payment-note"><?php esc_html_e('Cash on Delivery available across India', 'decoblnd'); ?></p>
+    </div>
+    <?php
 }

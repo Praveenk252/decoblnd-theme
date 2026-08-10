@@ -52,13 +52,27 @@ if (is_shop()) {
       <?php endif; ?>
     </div>
 
+    <?php // Wishlist Toggle ?>
+    <?php
+    $wishlist = decoblnd_get_wishlist();
+    $in_wishlist = in_array($product->get_id(), $wishlist);
+    ?>
+    <button class="wishlist-toggle <?php echo $in_wishlist ? 'active' : ''; ?>" data-product-id="<?php echo esc_attr($product->get_id()); ?>" aria-label="<?php esc_attr_e('Add to wishlist', 'decoblnd'); ?>">
+      <svg viewBox="0 0 24 24" fill="<?php echo $in_wishlist ? 'var(--color-maroon)' : 'none'; ?>" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    </button>
+
     <?php // Quick Actions ?>
     <div class="product-actions">
       <?php if ($product->is_type('simple')) : ?>
-        <?php woocommerce_template_loop_add_to_cart(); ?>
+        <a href="<?php echo esc_url($product->add_to_cart_url()); ?>" class="button product_type_simple add_to_cart_button ajax_add_to_cart" data-product_id="<?php echo esc_attr($product->get_id()); ?>">
+          <?php esc_html_e('Add to Cart', 'decoblnd'); ?>
+        </a>
       <?php else : ?>
         <a href="<?php the_permalink(); ?>" class="button"><?php esc_html_e('View Options', 'decoblnd'); ?></a>
       <?php endif; ?>
+      <button class="quick-view-trigger" data-product-id="<?php echo esc_attr($product->get_id()); ?>" aria-label="<?php esc_attr_e('Quick view', 'decoblnd'); ?>">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
     </div>
   </div>
 
