@@ -280,4 +280,58 @@
     });
   }
 
+  // ============================================
+  // PRODUCT GALLERY
+  // ============================================
+  var galleryMain = document.getElementById('product-gallery-main');
+  var galleryThumbs = document.getElementById('product-gallery-thumbs');
+  if (galleryMain && galleryThumbs) {
+    var slides = galleryMain.querySelectorAll('.gallery-slide');
+    var thumbs = galleryThumbs.querySelectorAll('.thumb-btn');
+
+    function showSlide(index) {
+      slides.forEach(function(s) { s.classList.remove('active'); });
+      thumbs.forEach(function(t) { t.classList.remove('active'); });
+      if (slides[index]) slides[index].classList.add('active');
+      if (thumbs[index]) thumbs[index].classList.add('active');
+    }
+
+    thumbs.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        showSlide(parseInt(this.dataset.index));
+      });
+    });
+
+    var touchStartX = 0;
+    galleryMain.addEventListener('touchstart', function(e) {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    galleryMain.addEventListener('touchend', function(e) {
+      var diff = touchStartX - e.changedTouches[0].clientX;
+      var current = galleryMain.querySelector('.gallery-slide.active');
+      var idx = parseInt(current.dataset.index);
+      if (Math.abs(diff) > 50) {
+        if (diff > 0 && idx < slides.length - 1) showSlide(idx + 1);
+        else if (diff < 0 && idx > 0) showSlide(idx - 1);
+      }
+    }, { passive: true });
+  }
+
+  // ============================================
+  // PRODUCT TABS
+  // ============================================
+  var tabsNav = document.querySelector('.tabs-nav');
+  if (tabsNav) {
+    tabsNav.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var tab = this.dataset.tab;
+        tabsNav.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+        var target = document.querySelector('[data-tab-content="' + tab + '"]');
+        if (target) target.classList.add('active');
+      });
+    });
+  }
+
 })();
