@@ -244,3 +244,511 @@ function decoblnd_excerpt_more($more) {
     return '&hellip;';
 }
 add_filter('excerpt_more', 'decoblnd_excerpt_more');
+
+// =============================================
+// SEO ENHANCEMENTS
+// =============================================
+
+/**
+ * Add Schema.org structured data for WooCommerce products
+ */
+add_action('wp_head', 'decoblnd_schema_markup', 1);
+function decoblnd_schema_markup() {
+    if (is_product()) {
+        global $product;
+        $schema = array(
+            '@context'    => 'https://schema.org',
+            '@type'       => 'Product',
+            'name'        => $product->get_name(),
+            'description' => wp_strip_all_tags($product->get_short_description()),
+            'url'         => get_permalink(),
+        );
+
+        if (has_post_thumbnail()) {
+            $image = wp_get_attachment_image_src(get_post_thumbnail_id(), 'full');
+            if ($image) {
+                $schema['image'] = $image[0];
+            }
+        }
+
+        if ($product->get_sku()) {
+            $schema['sku'] = $product->get_sku();
+        }
+
+        $schema['offers'] = array(
+            '@type'           => 'Offer',
+            'price'           => $product->get_price(),
+            'priceCurrency'   => 'INR',
+            'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'url'             => get_permalink(),
+        );
+
+        $rating = $product->get_average_rating();
+        if ($rating > 0) {
+            $schema['aggregateRating'] = array(
+                '@type'       => 'AggregateRating',
+                'ratingValue' => $rating,
+                'reviewCount' => $product->get_rating_count(),
+            );
+        }
+
+        echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+    }
+
+    if (is_shop()) {
+        $schema = array(
+            '@context' => 'https://schema.org',
+            '@type'    => 'CollectionPage',
+            'name'     => get_the_title(),
+            'url'      => get_permalink(),
+        );
+        echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+    }
+}
+
+/**
+ * Add Open Graph meta tags
+ */
+add_action('wp_head', 'decoblnd_open_graph_meta', 1);
+function decoblnd_open_graph_meta() {
+    if (is_product()) {
+        global $product;
+        $image = '';
+        if (has_post_thumbnail()) {
+            $image = wp_get_attachment_url(get_post_thumbnail_id());
+        }
+        ?>
+        <meta property="og:title" content="<?php echo esc_attr($product->get_name()); ?>">
+        <meta property="og:description" content="<?php echo esc_attr(wp_strip_all_tags($product->get_short_description())); ?>">
+        <meta property="og:type" content="product">
+        <meta property="og:url" content="<?php echo esc_url(get_permalink()); ?>">
+        <?php if ($image) : ?>
+          <meta property="og:image" content="<?php echo esc_url($image); ?>">
+        <?php endif; ?>
+        <meta property="product:price:amount" content="<?php echo esc_attr($product->get_price()); ?>">
+        <meta property="product:price:currency" content="INR">
+        <?php
+    }
+}
+
+/**
+ * Add preconnect for Google Fonts
+ */
+add_action('wp_head', 'decoblnd_resource_hints', 1);
+function decoblnd_resource_hints() {
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+}
+
+// =============================================
+// PERFORMANCE OPTIMIZATIONS
+// =============================================
+
+/**
+ * Dequeue unnecessary WordPress defaults
+ */
+add_action('wp_enqueue_scripts', 'decoblnd_cleanup_head', 99);
+function decoblnd_cleanup_head() {
+    // Remove jQuery migrate (if not needed)
+    if (!is_admin()) {
+        wp_deregister_script('jquery');
+    }
+    // Remove emoji scripts
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+}
+
+/**
+ * Add async/defer to scripts
+ */
+add_filter('script_loader_tag', 'decoblnd_add_defer', 10, 3);
+function decoblnd_add_defer($tag, $handle, $src) {
+    $defer_scripts = array('decoblnd-navigation', 'decoblnd-main');
+    if (in_array($handle, $defer_scripts)) {
+        return str_replace(' src', ' defer src', $tag);
+    }
+    return $tag;
+}
+
+/**
+ * Remove query strings from static resources
+ */
+add_filter('style_loader_src', 'decoblnd_remove_query_strings', 10, 2);
+add_filter('script_loader_src', 'decoblnd_remove_query_strings', 10, 2);
+function decoblnd_remove_query_strings($src) {
+    if (strpos($src, '?ver=')) {
+        $src = remove_query_arg('ver', $src);
+    }
+    return $src;
+}
+
+/**
+ * Add theme support for selective refresh
+ */
+add_theme_support('customize-selective-refresh-widgets');
+
+// =============================================
+// PERSONALISATION SYSTEM
+// =============================================
+
+/**
+ * Add personalisation fields to WooCommerce product data
+ */
+add_filter('woocommerce_product_data_tabs', 'decoblnd_personalisation_tab');
+function decoblnd_personalisation_tab($tabs) {
+    $tabs['decoblnd_personalisation'] = array(
+        'label'  => __('Personalisation', 'decoblnd'),
+        'target' => 'decoblnd_personalisation_data',
+        'class'  => array(),
+    );
+    return $tabs;
+}
+
+add_action('woocommerce_product_data_panels', 'decoblnd_personalisation_panel');
+function decoblnd_personalisation_panel() {
+    global $post;
+    ?>
+    <div id="decoblnd_personalisation_data" class="panel wc-metaboxes-wrapper">
+        <p class="form-field">
+            <label for="decoblnd_enable_personalisation"><?php _e('Enable Personalisation', 'decoblnd'); ?></label>
+            <input type="checkbox" name="decoblnd_enable_personalisation" id="decoblnd_enable_personalisation" value="1" <?php checked(get_post_meta($post->ID, '_decoblnd_enable_personalisation', true), '1'); ?>>
+            <span class="description"><?php _e('Allow customers to add personalisation to this product.', 'decoblnd'); ?></span>
+        </p>
+
+        <p class="form-field">
+            <label for="decoblnd_personalisation_type"><?php _e('Personalisation Type', 'decoblnd'); ?></label>
+            <select name="decoblnd_personalisation_type" id="decoblnd_personalisation_type">
+                <option value="text" <?php selected(get_post_meta($post->ID, '_decoblnd_personalisation_type', true), 'text'); ?>><?php _e('Text Engraving', 'decoblnd'); ?></option>
+                <option value="image" <?php selected(get_post_meta($post->ID, '_decoblnd_personalisation_type', true), 'image'); ?>><?php _e('Image Upload', 'decoblnd'); ?></option>
+                <option value="both" <?php selected(get_post_meta($post->ID, '_decoblnd_personalisation_type', true), 'both'); ?>><?php _e('Text + Image', 'decoblnd'); ?></option>
+                <option value="gift" <?php selected(get_post_meta($post->ID, '_decoblnd_personalisation_type', true), 'gift'); ?>><?php _e('Gift Message Only', 'decoblnd'); ?></option>
+            </select>
+        </p>
+
+        <p class="form-field">
+            <label for="decoblnd_max_chars"><?php _e('Max Characters', 'decoblnd'); ?></label>
+            <input type="number" name="decoblnd_max_chars" id="decoblnd_max_chars" value="<?php echo esc_attr(get_post_meta($post->ID, '_decoblnd_max_chars', true) ?: '50'); ?>" min="1" max="200">
+        </p>
+
+        <p class="form-field">
+            <label for="decoblnd_personalisation_price"><?php _e('Additional Price (₹)', 'decoblnd'); ?></label>
+            <input type="number" name="decoblnd_personalisation_price" id="decoblnd_personalisation_price" value="<?php echo esc_attr(get_post_meta($post->ID, '_decoblnd_personalisation_price', true) ?: '0'); ?>" min="0" step="0.01">
+        </p>
+
+        <p class="form-field">
+            <label for="decoblnd_gift_wrapping"><?php _e('Gift Wrapping Option', 'decoblnd'); ?></label>
+            <input type="checkbox" name="decoblnd_gift_wrapping" id="decoblnd_gift_wrapping" value="1" <?php checked(get_post_meta($post->ID, '_decoblnd_gift_wrapping', true), '1'); ?>>
+            <span class="description"><?php _e('Offer gift wrapping for this product.', 'decoblnd'); ?></span>
+        </p>
+    </div>
+    <?php
+}
+
+add_action('woocommerce_process_product_meta', 'decoblnd_save_personalisation_fields');
+function decoblnd_save_personalisation_fields($post_id) {
+    $fields = array(
+        'decoblnd_enable_personalisation',
+        'decoblnd_personalisation_type',
+        'decoblnd_max_chars',
+        'decoblnd_personalisation_price',
+        'decoblnd_gift_wrapping',
+    );
+
+    foreach ($fields as $field) {
+        if (isset($_POST[$field])) {
+            update_post_meta($post_id, '_' . $field, sanitize_text_field($_POST[$field]));
+        } else {
+            delete_post_meta($post_id, '_' . $field);
+        }
+    }
+}
+
+/**
+ * Display personalisation fields on single product page
+ */
+add_action('woocommerce_before_add_to_cart_button', 'decoblnd_personalisation_fields');
+function decoblnd_personalisation_fields() {
+    global $product;
+
+    $enabled = get_post_meta($product->get_id(), '_decoblnd_enable_personalisation', true);
+    if (!$enabled) return;
+
+    $type = get_post_meta($product->get_id(), '_decoblnd_personalisation_type', true);
+    $max_chars = get_post_meta($product->get_id(), '_decoblnd_max_chars', true) ?: 50;
+    $price = get_post_meta($product->get_id(), '_decoblnd_personalisation_price', true) ?: 0;
+    ?>
+    <div class="personalisation-fields" style="margin: var(--space-6) 0; padding: var(--space-6); background: var(--color-cream); border-radius: var(--radius-md); border: 1px solid var(--color-cream-dark);">
+
+      <h3 style="font-family: var(--font-heading); font-size: var(--fs-lg); margin-bottom: var(--space-4); display: flex; align-items: center; gap: var(--space-2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-maroon)" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <?php esc_html_e('Personalise Your Gift', 'decoblnd'); ?>
+      </h3>
+
+      <?php if ($price > 0) : ?>
+        <p style="font-size: var(--fs-xs); color: var(--color-gray-500); margin-bottom: var(--space-4);">
+          <?php printf(esc_html__('Additional cost: %s', 'decoblnd'), wc_price($price)); ?>
+        </p>
+      <?php endif; ?>
+
+      <?php if ($type === 'text' || $type === 'both') : ?>
+        <div class="personalisation-text" style="margin-bottom: var(--space-4);">
+          <label for="decoblnd_engraving_text" style="font-size: var(--fs-sm); font-weight: var(--fw-medium); display: block; margin-bottom: var(--space-2);">
+            <?php esc_html_e('Engraving Text', 'decoblnd'); ?>
+          </label>
+          <input type="text" id="decoblnd_engraving_text" name="decoblnd_engraving_text"
+            maxlength="<?php echo esc_attr($max_chars); ?>"
+            placeholder="<?php esc_attr_e('Enter text to engrave...', 'decoblnd'); ?>"
+            style="width: 100%; padding: var(--space-3); border: 1px solid var(--color-gray-300); border-radius: var(--radius-sm); font-family: var(--font-body);">
+          <p style="font-size: var(--fs-xs); color: var(--color-gray-500); margin-top: var(--space-1);">
+            <?php printf(esc_html__('Max %d characters', 'decoblnd'), $max_chars); ?>
+          </p>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($type === 'image' || $type === 'both') : ?>
+        <div class="personalisation-image" style="margin-bottom: var(--space-4);">
+          <label for="decoblnd_image_upload" style="font-size: var(--fs-sm); font-weight: var(--fw-medium); display: block; margin-bottom: var(--space-2);">
+            <?php esc_html_e('Upload Image', 'decoblnd'); ?>
+          </label>
+          <input type="file" id="decoblnd_image_upload" name="decoblnd_image_upload" accept="image/*"
+            style="font-size: var(--fs-sm);">
+          <p style="font-size: var(--fs-xs); color: var(--color-gray-500); margin-top: var(--space-1);">
+            <?php esc_html_e('JPG, PNG or SVG. Max 5MB.', 'decoblnd'); ?>
+          </p>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($type === 'gift' || $type === 'both') : ?>
+        <div class="personalisation-gift-message" style="margin-bottom: var(--space-4);">
+          <label for="decoblnd_gift_message" style="font-size: var(--fs-sm); font-weight: var(--fw-medium); display: block; margin-bottom: var(--space-2);">
+            <?php esc_html_e('Gift Message (Optional)', 'decoblnd'); ?>
+          </label>
+          <textarea id="decoblnd_gift_message" name="decoblnd_gift_message" rows="3"
+            placeholder="<?php esc_attr_e('Write a personal message for the recipient...', 'decoblnd'); ?>"
+            style="width: 100%; padding: var(--space-3); border: 1px solid var(--color-gray-300); border-radius: var(--radius-sm); font-family: var(--font-body); resize: vertical;"></textarea>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($type !== 'gift') : ?>
+        <div class="personalisation-preview" style="margin-top: var(--space-4); padding: var(--space-4); background: var(--color-white); border-radius: var(--radius-sm); border: 1px dashed var(--color-gray-300);">
+          <p style="font-size: var(--fs-xs); color: var(--color-gray-500); margin-bottom: var(--space-2);"><?php esc_html_e('Preview', 'decoblnd'); ?></p>
+          <div id="personalisation-preview-text" style="font-family: var(--font-heading); font-size: var(--fs-xl); color: var(--color-charcoal); min-height: 30px;">
+            <?php esc_html_e('Your personalised text will appear here', 'decoblnd'); ?>
+          </div>
+        </div>
+      <?php endif; ?>
+
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var textInput = document.getElementById('decoblnd_engraving_text');
+      var preview = document.getElementById('personalisation-preview-text');
+      if (textInput && preview) {
+        textInput.addEventListener('input', function() {
+          preview.textContent = this.value || '<?php echo esc_js(__('Your personalised text will appear here', 'decoblnd')); ?>';
+        });
+      }
+    });
+    </script>
+    <?php
+}
+
+/**
+ * Add personalisation data to cart
+ */
+add_filter('woocommerce_add_cart_item_data', 'decoblnd_add_personalisation_to_cart', 10, 3);
+function decoblnd_add_personalisation_to_cart($cart_item_data, $product_id, $variation_id) {
+    $product = wc_get_product($variation_id ? $variation_id : $product_id);
+    $enabled = get_post_meta($product_id, '_decoblnd_enable_personalisation', true);
+
+    if (!$enabled) return $cart_item_data;
+
+    $personalisation = array();
+
+    if (!empty($_POST['decoblnd_engraving_text'])) {
+        $personalisation['engraving_text'] = sanitize_text_field($_POST['decoblnd_engraving_text']);
+    }
+
+    if (!empty($_POST['decoblnd_gift_message'])) {
+        $personalisation['gift_message'] = sanitize_textarea_field($_POST['decoblnd_gift_message']);
+    }
+
+    if (!empty($_FILES['decoblnd_image_upload']['name'])) {
+        $upload = array(
+            'name'     => $_FILES['decoblnd_image_upload']['name'],
+            'type'     => $_FILES['decoblnd_image_upload']['type'],
+            'tmp_name' => $_FILES['decoblnd_image_upload']['tmp_name'],
+            'error'    => $_FILES['decoblnd_image_upload']['error'],
+            'size'     => $_FILES['decoblnd_image_upload']['size'],
+        );
+
+        require_once(ABSPATH . 'wp-admin/includes/image.php');
+        require_once(ABSPATH . 'wp-admin/includes/file.php');
+        require_once(ABSPATH . 'wp-admin/includes/media.php');
+
+        $attach_id = media_handle_upload('decoblnd_image_upload', 0);
+        if (!is_wp_error($attach_id)) {
+            $personalisation['uploaded_image'] = $attach_id;
+        }
+    }
+
+    if (!empty($personalisation)) {
+        $personalisation['personalisation_price'] = get_post_meta($product_id, '_decoblnd_personalisation_price', true) ?: 0;
+        $cart_item_data['decoblnd_personalisation'] = $personalisation;
+    }
+
+    return $cart_item_data;
+}
+
+/**
+ * Display personalisation in cart
+ */
+add_filter('woocommerce_get_item_data', 'decoblnd_display_personalisation_cart', 10, 2);
+function decoblnd_display_personalisation_cart($data, $cart_item) {
+    if (isset($cart_item['decoblnd_personalisation'])) {
+        $p = $cart_item['decoblnd_personalisation'];
+
+        if (!empty($p['engraving_text'])) {
+            $data[] = array(
+                'key'   => __('Engraving', 'decoblnd'),
+                'value' => esc_html($p['engraving_text']),
+            );
+        }
+
+        if (!empty($p['gift_message'])) {
+            $data[] = array(
+                'key'   => __('Gift Message', 'decoblnd'),
+                'value' => nl2br(esc_html($p['gift_message'])),
+            );
+        }
+
+        if (!empty($p['uploaded_image'])) {
+            $data[] = array(
+                'key'   => __('Custom Image', 'decoblnd'),
+                'value' => '<a href="' . esc_url(wp_get_attachment_url($p['uploaded_image'])) . '" target="_blank">' . esc_html__('View uploaded image', 'decoblnd') . '</a>',
+            );
+        }
+
+        if (!empty($p['personalisation_price']) && $p['personalisation_price'] > 0) {
+            $data[] = array(
+                'key'   => __('Personalisation Fee', 'decoblnd'),
+                'value' => wc_price($p['personalisation_price']),
+            );
+        }
+    }
+    return $data;
+}
+
+/**
+ * Add personalisation price to cart item price
+ */
+add_action('woocommerce_before_calculate_totals', 'decoblnd_add_personalisation_price');
+function decoblnd_add_personalisation_price($cart) {
+    if (is_admin() && !defined('DOING_AJAX')) return;
+
+    foreach ($cart->get_cart() as $cart_item) {
+        if (isset($cart_item['decoblnd_personalisation'])) {
+            $price = $cart_item['data']->get_price();
+            $personalisation_price = $cart_item['decoblnd_personalisation']['personalisation_price'] ?? 0;
+            $cart_item['data']->set_price($price + $personalisation_price);
+        }
+    }
+}
+
+/**
+ * Save personalisation to order
+ */
+add_action('woocommerce_checkout_create_order_line_item', 'decoblnd_save_personalisation_to_order', 10, 4);
+function decoblnd_save_personalisation_to_order($item, $cart_item_key, $values, $order) {
+    if (isset($values['decoblnd_personalisation'])) {
+        $p = $values['decoblnd_personalisation'];
+
+        if (!empty($p['engraving_text'])) {
+            $item->add_meta_data(__('Engraving Text', 'decoblnd'), $p['engraving_text'], true);
+        }
+
+        if (!empty($p['gift_message'])) {
+            $item->add_meta_data(__('Gift Message', 'decoblnd'), $p['gift_message'], true);
+        }
+
+        if (!empty($p['uploaded_image'])) {
+            $item->add_meta_data(__('Custom Image ID', 'decoblnd'), $p['uploaded_image'], true);
+        }
+
+        if (!empty($p['personalisation_price'])) {
+            $item->add_meta_data(__('Personalisation Fee', 'decoblnd'), wc_price($p['personalisation_price']), true);
+        }
+    }
+}
+
+/**
+ * Display personalisation in order details
+ */
+add_action('woocommerce_order_item_meta_end', 'decoblnd_display_personalisation_order', 10, 3);
+function decoblnd_display_personalisation_order($item_id, $item, $order) {
+    $image_id = $item->get_meta('Custom Image ID');
+    if ($image_id) {
+        $url = wp_get_attachment_url($image_id);
+        if ($url) {
+            echo '<p><a href="' . esc_url($url) . '" target="_blank" class="button button-small">' . esc_html__('View Custom Image', 'decoblnd') . '</a></p>';
+        }
+    }
+}
+
+/**
+ * Add CSS for personalisation on frontend
+ */
+add_action('wp_footer', 'decoblnd_personalisation_styles');
+function decoblnd_personalisation_styles() {
+    if (is_product()) {
+        ?>
+        <style>
+        .personalisation-fields input:focus,
+        .personalisation-fields textarea:focus {
+          border-color: var(--color-maroon);
+          box-shadow: 0 0 0 3px var(--color-maroon-100);
+          outline: none;
+        }
+        .personalisation-fields input[type="file"] {
+          padding: var(--space-2);
+          border: 1px dashed var(--color-gray-300);
+          border-radius: var(--radius-sm);
+          background: var(--color-white);
+        }
+        </style>
+        <?php
+    }
+}
+
+// =============================================
+// GIFT WRAPPING SYSTEM
+// =============================================
+add_filter('woocommerce_cart_calculate_fees', 'decoblnd_gift_wrapping_fee');
+function decoblnd_gift_wrapping_fee($cart) {
+    if (is_admin() && !defined('DOING_AJAX')) return;
+
+    if (isset($_POST['decoblnd_gift_wrapping']) && $_POST['decoblnd_gift_wrapping'] === '1') {
+        $cart->add_fee(__('Gift Wrapping', 'decoblnd'), 99);
+    }
+}
+
+add_action('wp_footer', 'decoblnd_gift_wrapping_checkbox');
+function decoblnd_gift_wrapping_checkbox() {
+    if (is_cart()) {
+        ?>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var cartForm = document.querySelector('.woocommerce-cart-form');
+          if (cartForm) {
+            var giftWrap = document.createElement('div');
+            giftWrap.className = 'gift-wrapping-option';
+            giftWrap.style.cssText = 'padding: 16px; background: var(--color-cream); border-radius: 8px; margin: 16px 0; display: flex; align-items: center; gap: 12px;';
+            giftWrap.innerHTML = '<input type="checkbox" name="decoblnd_gift_wrapping" value="1" id="gift-wrapping" style="width: 18px; height: 18px;"><label for="gift-wrapping" style="font-size: 14px; cursor: pointer;"><strong>Add Gift Wrapping</strong> — ₹99 per order</label>';
+            cartForm.parentNode.insertBefore(giftWrap, cartForm.nextSibling);
+          }
+        });
+        </script>
+        <?php
+    }
+}
