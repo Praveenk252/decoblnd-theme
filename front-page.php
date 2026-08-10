@@ -190,11 +190,13 @@
 <?php get_footer(); ?>
 <style>
 .hero-section { position: relative; }
-.hero-carousel { position: relative; min-height: 75vh; }
+.hero-carousel { position: relative; height: 75vh; min-height: 500px; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; background-size: cover; background-position: center; }
 .hero-slide.active { opacity: 1; }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(111,29,47,0.88) 0%, rgba(111,29,47,0.5) 50%, transparent 100%); }
-.hero-content { position: relative; z-index: 2; max-width: 640px; color: var(--color-white); padding: var(--space-16) 0; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(111,29,47,0.88) 0%, rgba(111,29,47,0.5) 50%, transparent 100%); z-index: 1; }
+.hero-section > .container { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; z-index: 3; pointer-events: none; }
+.hero-section > .container > * { pointer-events: auto; }
+.hero-content { max-width: 640px; color: var(--color-white); }
 .hero-tag { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: var(--ls-widest); opacity: 0.9; display: block; margin-bottom: var(--space-3); }
 .hero-title { font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: var(--fw-bold); line-height: var(--lh-tight); margin: 0 0 var(--space-6); color: var(--color-white); }
 .hero-desc { font-size: var(--fs-md); line-height: var(--lh-relaxed); margin-bottom: var(--space-8); opacity: 0.9; }

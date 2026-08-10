@@ -22,6 +22,7 @@
   padding-top: 100%;
   overflow: hidden;
   background-color: var(--color-cream);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 .product-card .product-image > a {
@@ -107,7 +108,7 @@
 }
 
 .product-card .product-info {
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .product-card .product-category {
