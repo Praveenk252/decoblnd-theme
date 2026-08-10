@@ -281,6 +281,39 @@
   }
 
   // ============================================
+  // HERO CAROUSEL
+  // ============================================
+  var heroCarousel = document.getElementById('hero-carousel');
+  if (heroCarousel) {
+    var heroSlides = heroCarousel.querySelectorAll('.hero-slide');
+    var heroDots = heroCarousel.querySelectorAll('.hero-dot');
+    var heroPrev = heroCarousel.querySelector('.hero-prev');
+    var heroNext = heroCarousel.querySelector('.hero-next');
+    var heroCurrent = 0;
+    var heroTimer;
+
+    function showHeroSlide(n) {
+      heroSlides.forEach(function(s) { s.classList.remove('active'); });
+      heroDots.forEach(function(d) { d.classList.remove('active'); });
+      heroCurrent = (n + heroSlides.length) % heroSlides.length;
+      heroSlides[heroCurrent].classList.add('active');
+      if (heroDots[heroCurrent]) heroDots[heroCurrent].classList.add('active');
+    }
+
+    function nextHeroSlide() { showHeroSlide(heroCurrent + 1); }
+    function startHeroTimer() { heroTimer = setInterval(nextHeroSlide, 5000); }
+    function resetHeroTimer() { clearInterval(heroTimer); startHeroTimer(); }
+
+    if (heroNext) heroNext.addEventListener('click', function() { nextHeroSlide(); resetHeroTimer(); });
+    if (heroPrev) heroPrev.addEventListener('click', function() { showHeroSlide(heroCurrent - 1); resetHeroTimer(); });
+    heroDots.forEach(function(dot) {
+      dot.addEventListener('click', function() { showHeroSlide(parseInt(this.dataset.index)); resetHeroTimer(); });
+    });
+
+    startHeroTimer();
+  }
+
+  // ============================================
   // PRODUCT GALLERY
   // ============================================
   var galleryMain = document.getElementById('product-gallery-main');

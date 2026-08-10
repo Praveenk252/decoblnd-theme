@@ -820,6 +820,24 @@ function decoblnd_hero_register($wp_customize) {
         'section' => 'decoblnd_hero',
     )));
 
+    $wp_customize->add_setting('decoblnd_hero_image_2', array(
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ));
+    $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'decoblnd_hero_image_2', array(
+        'label'   => 'Hero Slide 2 Image',
+        'section' => 'decoblnd_hero',
+    )));
+
+    $wp_customize->add_setting('decoblnd_hero_image_3', array(
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ));
+    $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'decoblnd_hero_image_3', array(
+        'label'   => 'Hero Slide 3 Image',
+        'section' => 'decoblnd_hero',
+    )));
+
     $wp_customize->add_setting('decoblnd_hero_title', array(
         'default'           => 'Personalised Gifts That Tell Your Story',
         'sanitize_callback' => 'sanitize_text_field',
@@ -839,6 +857,24 @@ function decoblnd_hero_register($wp_customize) {
         'section' => 'decoblnd_hero',
         'type'    => 'textarea',
     ));
+}
+
+// =============================================
+// FORCE INR CURRENCY
+// =============================================
+add_filter('woocommerce_currency', 'decoblnd_force_inr');
+function decoblnd_force_inr($currency) {
+    return 'INR';
+}
+
+add_filter('woocommerce_price_thousand_sep', 'decoblnd_thousand_sep');
+function decoblnd_thousand_sep($sep) {
+    return ',';
+}
+
+add_filter('woocommerce_price_decimal_sep', 'decoblnd_decimal_sep');
+function decoblnd_decimal_sep($sep) {
+    return '.';
 }
 
 // =============================================

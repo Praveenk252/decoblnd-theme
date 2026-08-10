@@ -227,7 +227,7 @@ $gift_wrapping = get_post_meta($product->get_id(), '_decoblnd_gift_wrapping', tr
         <div class="tabs-nav">
           <button class="tab-btn active" data-tab="description"><?php esc_html_e('Description', 'decoblnd'); ?></button>
           <button class="tab-btn" data-tab="specifications"><?php esc_html_e('Specifications', 'decoblnd'); ?></button>
-          <button class="tab-btn" data-tab="reviews"><?php printf(esc_html('Reviews (%d)'), $review_count); ?></button>
+          <button class="tab-btn" data-tab="reviews"><?php printf('Reviews (%d)', $review_count); ?></button>
         </div>
 
         <div class="tab-content active" data-tab-content="description">
@@ -246,7 +246,11 @@ $gift_wrapping = get_post_meta($product->get_id(), '_decoblnd_gift_wrapping', tr
         </div>
 
         <div class="tab-content" data-tab-content="reviews">
-          <?php comments_template(); ?>
+          <div id="reviews">
+            <?php
+            comments_template();
+            ?>
+          </div>
         </div>
       </div>
     </div>
