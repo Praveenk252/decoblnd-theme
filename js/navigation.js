@@ -6,21 +6,27 @@
 (function() {
   'use strict';
 
-  // Mobile menu toggle
   var menuToggle = document.querySelector('.menu-toggle');
-  var primaryMenu = document.querySelector('.primary-menu');
+  var mainNav = document.querySelector('.main-navigation');
 
-  if (menuToggle && primaryMenu) {
+  if (menuToggle && mainNav) {
     menuToggle.addEventListener('click', function() {
-      primaryMenu.classList.toggle('active');
-      this.setAttribute('aria-expanded', primaryMenu.classList.contains('active'));
+      var isOpen = mainNav.classList.toggle('open');
+      this.setAttribute('aria-expanded', isOpen);
       document.body.classList.toggle('no-scroll');
     });
 
-    // Close menu on escape key
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && primaryMenu.classList.contains('active')) {
-        primaryMenu.classList.remove('active');
+      if (e.key === 'Escape' && mainNav.classList.contains('open')) {
+        mainNav.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (mainNav.classList.contains('open') && !mainNav.contains(e.target) && !menuToggle.contains(e.target)) {
+        mainNav.classList.remove('open');
         menuToggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('no-scroll');
       }
@@ -50,19 +56,14 @@
 
   // Sticky header scroll behavior
   var header = document.querySelector('.site-header');
-  var lastScroll = 0;
 
   if (header) {
     window.addEventListener('scroll', function() {
-      var currentScroll = window.pageYOffset;
-
-      if (currentScroll > 100) {
+      if (window.pageYOffset > 80) {
         header.classList.add('scrolled');
       } else {
         header.classList.remove('scrolled');
       }
-
-      lastScroll = currentScroll;
     });
   }
 

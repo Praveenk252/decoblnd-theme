@@ -1206,3 +1206,129 @@ function decoblnd_payment_badges() {
     </div>
     <?php
 }
+
+// =============================================
+// HOMEPAGE SECTIONS - CUSTOMIZER SETTINGS
+// =============================================
+add_action('customize_register', 'decoblnd_homepage_sections_register');
+function decoblnd_homepage_sections_register($wp_customize) {
+
+    // --- Hero Content ---
+    $wp_customize->add_section('decoblnd_hero_content', array(
+        'title'    => 'Hero Content',
+        'priority' => 25,
+    ));
+
+    $hero_fields = array(
+        'decoblnd_hero_eyebrow'    => array('Eyebrow Text', 'text', 'Welcome to DecoBlnd'),
+        'decoblnd_hero_heading'    => array('Heading', 'text', 'Timeless Elegance, Modern Design'),
+        'decoblnd_hero_subheading' => array('Subheading', 'textarea', 'Discover curated collections that blend tradition with contemporary style.'),
+        'decoblnd_hero_cta_text'   => array('CTA Button Text', 'text', 'Shop Now'),
+        'decoblnd_hero_cta_url'    => array('CTA Button URL', 'url', '#'),
+    );
+    foreach ($hero_fields as $id => $cfg) {
+        $wp_customize->add_setting($id, array(
+            'default'           => $cfg[2],
+            'sanitize_callback' => ($cfg[1] === 'url') ? 'esc_url_raw' : 'sanitize_text_field',
+        ));
+        $wp_customize->add_control($id, array(
+            'label'   => $cfg[0],
+            'section' => 'decoblnd_hero_content',
+            'type'    => $cfg[1],
+        ));
+    }
+
+    // --- Product Sections ---
+    $sections = array(
+        '01' => 'Bestsellers',
+        '03' => 'New Arrivals',
+        '04' => 'On Sale',
+        '05' => 'Category 1',
+        '06' => 'Category 2',
+        '07' => 'Category 3',
+        '08' => 'Category 4',
+        '09' => 'Category 5',
+        '10' => 'Category 6',
+        '11' => 'Category 7',
+        '12' => 'Category 8',
+    );
+
+    foreach ($sections as $num => $label) {
+        $section_id = 'decoblnd_section_' . $num;
+        $wp_customize->add_section($section_id, array(
+            'title'    => "Product Section {$num} ({$label})",
+            'priority' => 30 + intval($num),
+        ));
+
+        $fields = array(
+            "{$section_id}_eyebrow"    => array('Eyebrow', 'text', ''),
+            "{$section_id}_heading"    => array('Heading', 'text', ''),
+            "{$section_id}_subheading" => array('Subheading', 'textarea', ''),
+            "{$section_id}_cta_text"   => array('CTA Text', 'text', 'View All'),
+            "{$section_id}_cta_url"    => array('CTA URL', 'url', '#'),
+        );
+        foreach ($fields as $id => $cfg) {
+            $wp_customize->add_setting($id, array(
+                'default'           => $cfg[2],
+                'sanitize_callback' => ($cfg[1] === 'url') ? 'esc_url_raw' : 'sanitize_text_field',
+            ));
+            $wp_customize->add_control($id, array(
+                'label'   => $cfg[0],
+                'section' => $section_id,
+                'type'    => $cfg[1],
+            ));
+        }
+    }
+
+    // --- Benefits ---
+    $wp_customize->add_section('decoblnd_benefits', array(
+        'title'    => 'Benefits Section',
+        'priority' => 80,
+    ));
+
+    $wp_customize->add_setting('decoblnd_benefits_heading', array('default' => 'Why Choose DecoBlnd', 'sanitize_callback' => 'sanitize_text_field'));
+    $wp_customize->add_control('decoblnd_benefits_heading', array('label' => 'Benefits Heading', 'section' => 'decoblnd_benefits', 'type' => 'text'));
+
+    $wp_customize->add_setting('decoblnd_benefits_subheading', array('default' => 'We craft experiences, not just products', 'sanitize_callback' => 'sanitize_text_field'));
+    $wp_customize->add_control('decoblnd_benefits_subheading', array('label' => 'Benefits Subheading', 'section' => 'decoblnd_benefits', 'type' => 'text'));
+
+    for ($i = 1; $i <= 4; $i++) {
+        $wp_customize->add_setting("decoblnd_benefit_{$i}_icon", array('default' => '', 'sanitize_callback' => 'esc_url_raw'));
+        $wp_customize->add_control("decoblnd_benefit_{$i}_icon", array('label' => "Benefit {$i} Icon URL", 'section' => 'decoblnd_benefits', 'type' => 'url'));
+
+        $wp_customize->add_setting("decoblnd_benefit_{$i}_heading", array('default' => '', 'sanitize_callback' => 'sanitize_text_field'));
+        $wp_customize->add_control("decoblnd_benefit_{$i}_heading", array('label' => "Benefit {$i} Heading", 'section' => 'decoblnd_benefits', 'type' => 'text'));
+
+        $wp_customize->add_setting("decoblnd_benefit_{$i}_description", array('default' => '', 'sanitize_callback' => 'sanitize_textarea_field'));
+        $wp_customize->add_control("decoblnd_benefit_{$i}_description", array('label' => "Benefit {$i} Description", 'section' => 'decoblnd_benefits', 'type' => 'textarea'));
+    }
+
+    // --- Reviews ---
+    $wp_customize->add_section('decoblnd_reviews', array(
+        'title'    => 'Reviews Section',
+        'priority' => 85,
+    ));
+
+    $wp_customize->add_setting('decoblnd_reviews_heading', array('default' => 'What Our Customers Say', 'sanitize_callback' => 'sanitize_text_field'));
+    $wp_customize->add_control('decoblnd_reviews_heading', array('label' => 'Reviews Heading', 'section' => 'decoblnd_reviews', 'type' => 'text'));
+
+    $wp_customize->add_setting('decoblnd_reviews_subheading', array('default' => 'Trusted by thousands of happy customers across India', 'sanitize_callback' => 'sanitize_text_field'));
+    $wp_customize->add_control('decoblnd_reviews_subheading', array('label' => 'Reviews Subheading', 'section' => 'decoblnd_reviews', 'type' => 'text'));
+
+    // --- Newsletter ---
+    $wp_customize->add_section('decoblnd_newsletter', array(
+        'title'    => 'Newsletter Section',
+        'priority' => 90,
+    ));
+
+    $nl_fields = array(
+        'decoblnd_newsletter_heading'     => array('Heading', 'text', 'Join Our Community'),
+        'decoblnd_newsletter_subheading'  => array('Subheading', 'textarea', 'Subscribe for exclusive offers, new arrivals, and gifting inspiration.'),
+        'decoblnd_newsletter_placeholder' => array('Email Placeholder', 'text', 'Enter your email'),
+        'decoblnd_newsletter_button_text' => array('Button Text', 'text', 'Subscribe'),
+    );
+    foreach ($nl_fields as $id => $cfg) {
+        $wp_customize->add_setting($id, array('default' => $cfg[2], 'sanitize_callback' => 'sanitize_text_field'));
+        $wp_customize->add_control($id, array('label' => $cfg[0], 'section' => 'decoblnd_newsletter', 'type' => $cfg[1]));
+    }
+}

@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <!-- Main Header -->
+    <!-- Main Header: Logo | Nav | Actions -->
     <div class="header-main">
       <div class="container">
         <div class="site-branding">
@@ -62,30 +62,38 @@
           <?php endif; ?>
         </div>
 
+        <nav id="site-navigation" class="main-navigation" role="navigation" aria-label="<?php esc_attr_e('Primary Menu', 'decoblnd'); ?>">
+          <?php
+          wp_nav_menu(array(
+            'theme_location' => 'primary',
+            'container'      => false,
+            'menu_class'     => 'primary-menu',
+            'fallback_cb'    => 'wp_page_menu',
+            'depth'          => 3,
+          ));
+          ?>
+        </nav>
+
         <div class="header-actions">
-          <!-- Search -->
           <div class="header-search">
             <?php get_search_form(); ?>
           </div>
 
           <?php if (class_exists('WooCommerce')) : ?>
-            <!-- My Account -->
             <div class="header-account">
-              <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>" aria="<?php esc_attr_e('My Account', 'decoblnd'); ?>">
+              <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>" aria-label="<?php esc_attr_e('My Account', 'decoblnd'); ?>">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               </a>
             </div>
 
-            <!-- Cart -->
             <div class="header-cart">
-              <a class="cart-link" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria="<?php esc_attr_e('View Cart', 'decoblnd'); ?>">
+              <a class="cart-link" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="<?php esc_attr_e('View Cart', 'decoblnd'); ?>">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
                 <span class="cart-count"><?php echo WC()->cart->get_cart_contents_count(); ?></span>
               </a>
             </div>
           <?php endif; ?>
 
-          <!-- Mobile Menu Toggle -->
           <button class="menu-toggle" aria-controls="primary-menu" aria-expanded="false" aria-label="<?php esc_attr_e('Toggle menu', 'decoblnd'); ?>">
             <span></span>
             <span></span>
@@ -94,21 +102,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Navigation -->
-    <nav id="site-navigation" class="main-navigation" role="navigation" aria-label="<?php esc_attr_e('Primary Menu', 'decoblnd'); ?>">
-      <div class="container">
-        <?php
-        wp_nav_menu(array(
-          'theme_location' => 'primary',
-          'container'      => false,
-          'menu_class'     => 'primary-menu',
-          'fallback_cb'    => 'wp_page_menu',
-          'depth'          => 3,
-        ));
-        ?>
-      </div>
-    </nav>
   </header>
 
   <!-- Cart Drawer -->

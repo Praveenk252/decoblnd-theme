@@ -1,0 +1,94 @@
+{
+  "schema_version": "2.0",
+  "name": "WooCommerce Homepage Master",
+  "global_tokens": "design-tokens.json",
+  "reference_usage": {
+    "allowed": [
+      "section architecture",
+      "ecommerce UX",
+      "visual hierarchy",
+      "spacing rhythm",
+      "responsive behaviour"
+    ],
+    "forbidden": [
+      "reference brand",
+      "logo",
+      "menu names",
+      "product names",
+      "categories",
+      "product data",
+      "images",
+      "reviews",
+      "copy",
+      "contact details",
+      "URLs",
+      "legal content"
+    ]
+  },
+  "sections": [
+    "01-header.json",
+    "02-hero.json",
+    "03-product-section-01.json",
+    "04-video-products.json",
+    "05-product-section-02.json",
+    "06-product-section-03.json",
+    "07-category-grid-01.json",
+    "08-product-section-04.json",
+    "09-product-section-05.json",
+    "10-video-reels.json",
+    "11-product-section-06.json",
+    "12-product-section-07.json",
+    "13-theme-grid.json",
+    "14-product-section-08.json",
+    "15-product-section-09.json",
+    "16-product-section-10.json",
+    "17-product-section-11.json",
+    "18-product-section-12.json",
+    "19-benefits.json",
+    "20-reviews.json",
+    "21-newsletter.json",
+    "22-footer.json",
+    "23-mobile-actions.json"
+  ],
+  "global_rules": {
+    "mobile_first": true,
+    "no_horizontal_page_overflow": true,
+    "woocommerce_source_of_truth": true,
+    "no_hardcoded_product_data": true,
+    "no_hardcoded_category_data": true,
+    "no_reference_brand_data": true,
+    "all_colours_via_tokens": true,
+    "reusable_components": true
+  },
+  "responsive_test_viewports": [
+    "320x568",
+    "360x800",
+    "375x812",
+    "390x844",
+    "412x915",
+    "768x1024",
+    "820x1180",
+    "1024x768",
+    "1280x800",
+    "1366x768",
+    "1440x900",
+    "1536x864",
+    "1920x1080"
+  ],
+  "acceptance_criteria": [
+    "No horizontal document overflow",
+    "Touch targets >=44px",
+    "Separate mobile hero artwork supported",
+    "All product sections use one reusable card",
+    "User can replace menus/categories/products/images/colours/copy without changing architecture"
+  ],
+  "woocommerce_defaults": {
+    "currency_code": "INR",
+    "currency_symbol": "₹",
+    "locale": "en-IN",
+    "country": "IN",
+    "price_format": "₹ %s",
+    "tax_display": "configurable",
+    "shipping_country": "IN"
+  }
+}

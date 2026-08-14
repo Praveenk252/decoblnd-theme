@@ -1,0 +1,246 @@
+{
+  "schema_version": "2.0",
+  "section_id": "03-product-section-01",
+  "section_type": "product_carousel",
+  "name": "Product Section 01",
+  "description": "Reusable WooCommerce product discovery section.",
+  "enabled": true,
+  "visibility": {
+    "desktop": true,
+    "tablet": true,
+    "mobile": true
+  },
+  "content": {
+    "eyebrow": "",
+    "heading": "",
+    "subheading": "",
+    "description": "",
+    "cta": {
+      "enabled": false,
+      "text": "",
+      "url": "",
+      "style": "secondary",
+      "target": "_self"
+    }
+  },
+  "container": {
+    "mode": "standard",
+    "max_width": "1280px",
+    "full_bleed": false,
+    "padding": {
+      "desktop": "32px",
+      "tablet": "24px",
+      "mobile": "16px"
+    }
+  },
+  "background": {
+    "type": "solid",
+    "value": "var(--color-background)",
+    "image": "",
+    "position": "center",
+    "size": "cover",
+    "overlay": {
+      "enabled": false,
+      "value": ""
+    }
+  },
+  "border": {
+    "enabled": false,
+    "width": "1px",
+    "style": "solid",
+    "color": "var(--color-border)",
+    "radius": "0px"
+  },
+  "shadow": {
+    "preset": "none",
+    "value": "var(--shadow-none)"
+  },
+  "spacing": {
+    "desktop": {
+      "top": "64px",
+      "bottom": "64px"
+    },
+    "tablet": {
+      "top": "48px",
+      "bottom": "48px"
+    },
+    "mobile": {
+      "top": "32px",
+      "bottom": "32px"
+    }
+  },
+  "heading_style": {
+    "desktop": "32px",
+    "tablet": "28px",
+    "mobile": "24px",
+    "weight": 700,
+    "line_height": 1.15,
+    "alignment": "left",
+    "max_width": "760px"
+  },
+  "animation": {
+    "enabled": true,
+    "hover": "none",
+    "duration": "250ms",
+    "reduced_motion_fallback": "none"
+  },
+  "accessibility": {
+    "semantic_region": "section",
+    "heading_level": "h2",
+    "keyboard_focus": true,
+    "visible_focus": true
+  },
+  "performance": {
+    "lazy_load_images": true,
+    "defer_noncritical_js": true
+  },
+  "data": {
+    "source": "woocommerce",
+    "query_mode": "manual|category|tag|featured|sale|latest|custom",
+    "category_id": "",
+    "tag": "",
+    "product_ids": [],
+    "limit": 12,
+    "sort": "menu_order",
+    "order": "ASC",
+    "exclude_product_ids": [],
+    "include_out_of_stock": false
+  },
+  "desktop_layout": {
+    "columns": 5,
+    "gap": "20px",
+    "show_arrows": true,
+    "arrows_position": "outside",
+    "peek": false
+  },
+  "tablet_layout": {
+    "columns": 3,
+    "gap": "16px",
+    "show_arrows": true,
+    "arrows_position": "inside",
+    "peek": false
+  },
+  "mobile_layout": {
+    "columns": 2,
+    "gap": "10px",
+    "show_arrows": false,
+    "swipe": true,
+    "peek": true,
+    "peek_width": "14px"
+  },
+  "carousel": {
+    "enabled": true,
+    "loop": false,
+    "autoplay": false,
+    "autoplay_delay": 5000,
+    "pause_on_hover": true,
+    "drag": true,
+    "swipe": true,
+    "keyboard": true,
+    "pagination": false,
+    "scrollbar": false,
+    "snap": "start"
+  },
+  "section_header": {
+    "desktop": "row",
+    "tablet": "row",
+    "mobile": "stack",
+    "show_heading": true,
+    "show_cta": true
+  },
+  "cards": {
+    "preset": "standard",
+    "density": "standard",
+    "background": "var(--color-surface)",
+    "padding": "0px",
+    "radius": "var(--radius-lg)",
+    "shadow": "var(--shadow-sm)",
+    "border": {
+      "enabled": false,
+      "width": "1px",
+      "color": "var(--color-border)",
+      "style": "solid"
+    },
+    "hover": {
+      "enabled": true,
+      "transform": "translateY(-3px)",
+      "shadow": "var(--shadow-hover)",
+      "duration": "250ms"
+    },
+    "image": {
+      "ratio": "1:1",
+      "object_fit": "contain",
+      "position": "center",
+      "background": "var(--color-surface-alt)",
+      "padding": "12px",
+      "radius": "var(--radius-lg)",
+      "hover_zoom": true,
+      "zoom_scale": 1.03
+    },
+    "badge": {
+      "enabled": true,
+      "source": "woocommerce_sale_or_custom",
+      "position": "top-left",
+      "offset": "10px",
+      "radius": "var(--radius-pill)",
+      "padding": "5px 9px"
+    },
+    "wishlist": {
+      "enabled": false,
+      "position": "top-right",
+      "size": "40px",
+      "radius": "50%"
+    },
+    "quick_view": {
+      "enabled": false,
+      "desktop_only": true
+    },
+    "content": {
+      "padding": "14px",
+      "gap": "7px"
+    },
+    "title": {
+      "enabled": true,
+      "size": "15px",
+      "weight": 600,
+      "line_height": 1.35,
+      "max_lines": 2,
+      "overflow": "ellipsis"
+    },
+    "rating": {
+      "enabled": true,
+      "source": "woocommerce",
+      "star_size": "13px",
+      "show_count": true
+    },
+    "price": {
+      "enabled": true,
+      "current_size": "16px",
+      "current_weight": 700,
+      "regular_size": "13px",
+      "show_discount": false,
+      "currency_code": "INR",
+      "currency_symbol": "₹",
+      "locale": "en-IN",
+      "format": "₹ %s"
+    },
+    "cta": {
+      "enabled": true,
+      "style": "button",
+      "text": "Add to cart",
+      "height": "44px",
+      "width": "100%",
+      "radius": "var(--radius-md)"
+    },
+    "mobile": {
+      "hover_disabled": true,
+      "touch_target": "44px"
+    }
+  },
+  "commerce": {
+    "currency_code": "INR",
+    "currency_symbol": "₹",
+    "locale": "en-IN",
+    "price_format": "₹ %s"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "2.0",
+  "name": "Global Design Tokens",
+  "colors": {
+    "primary": "",
+    "secondary": "",
+    "accent": "",
+    "background": "",
+    "surface": "",
+    "surface_alt": "",
+    "text": "",
+    "text_muted": "",
+    "text_inverse": "",
+    "border": "",
+    "border_strong": "",
+    "success": "",
+    "warning": "",
+    "error": "",
+    "sale": "",
+    "focus": ""
+  },
+  "typography": {
+    "font_family_body": "",
+    "font_family_heading": "",
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "sizes": {
+      "xs": "12px",
+      "sm": "13px",
+      "md": "15px",
+      "lg": "18px",
+      "xl": "24px",
+      "2xl": "32px",
+      "3xl": "44px",
+      "4xl": "56px"
+    },
+    "line_heights": {
+      "tight": 1.15,
+      "normal": 1.4,
+      "relaxed": 1.6
+    }
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "40px",
+    "2xl": "64px",
+    "3xl": "80px"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "4px",
+    "sm": "6px",
+    "md": "10px",
+    "lg": "14px",
+    "xl": "20px",
+    "2xl": "28px",
+    "pill": "999px"
+  },
+  "shadows": {
+    "none": "none",
+    "xs": "0 1px 2px rgba(0,0,0,0.05)",
+    "sm": "0 2px 8px rgba(0,0,0,0.08)",
+    "md": "0 4px 14px rgba(0,0,0,0.10)",
+    "lg": "0 8px 28px rgba(0,0,0,0.12)",
+    "xl": "0 14px 40px rgba(0,0,0,0.14)",
+    "hover": "0 10px 30px rgba(0,0,0,0.14)",
+    "floating": "0 12px 40px rgba(0,0,0,0.18)"
+  },
+  "breakpoints": {
+    "mobile": "0-479px",
+    "large_mobile": "480-767px",
+    "tablet": "768-1023px",
+    "desktop": "1024-1279px",
+    "large_desktop": "1280-1439px",
+    "wide": "1440px+"
+  },
+  "containers": {
+    "wide": "1440px",
+    "standard": "1280px",
+    "narrow": "960px"
+  },
+  "gutter": {
+    "desktop": "32px",
+    "tablet": "24px",
+    "mobile": "16px"
+  },
+  "transitions": {
+    "fast": "150ms",
+    "normal": "250ms",
+    "slow": "400ms"
+  },
+  "touch": {
+    "minimum_target": "44px"
+  },
+  "commerce": {
+    "country": "IN",
+    "currency_code": "INR",
+    "currency_symbol": "₹",
+    "locale": "en-IN",
+    "price_format": "₹ %s",
+    "decimal_separator": ".",
+    "thousand_separator": ",",
+    "decimal_places": 2,
+    "position": "before",
+    "space_after_symbol": true
+  }
+}

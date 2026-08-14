@@ -1,0 +1,164 @@
+{
+  "schema_version": "2.0",
+  "section_id": "02-hero",
+  "section_type": "hero",
+  "name": "Hero / Promotional Banner",
+  "description": "Primary visual entry point with separate responsive artwork.",
+  "enabled": true,
+  "visibility": {
+    "desktop": true,
+    "tablet": true,
+    "mobile": true
+  },
+  "content": {
+    "eyebrow": "",
+    "heading": "",
+    "subheading": "",
+    "description": "",
+    "cta": {
+      "enabled": false,
+      "text": "",
+      "url": "",
+      "style": "secondary",
+      "target": "_self"
+    }
+  },
+  "container": {
+    "mode": "full",
+    "max_width": "none",
+    "full_bleed": true,
+    "padding": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+    }
+  },
+  "background": {
+    "type": "solid",
+    "value": "var(--color-background)",
+    "image": "",
+    "position": "center",
+    "size": "cover",
+    "overlay": {
+      "enabled": false,
+      "value": ""
+    }
+  },
+  "border": {
+    "enabled": false,
+    "width": "1px",
+    "style": "solid",
+    "color": "var(--color-border)",
+    "radius": "0px"
+  },
+  "shadow": {
+    "preset": "none",
+    "value": "var(--shadow-none)"
+  },
+  "spacing": {
+    "desktop": {
+      "top": "64px",
+      "bottom": "64px"
+    },
+    "tablet": {
+      "top": "48px",
+      "bottom": "48px"
+    },
+    "mobile": {
+      "top": "32px",
+      "bottom": "32px"
+    }
+  },
+  "heading_style": {
+    "desktop": "32px",
+    "tablet": "28px",
+    "mobile": "24px",
+    "weight": 700,
+    "line_height": 1.15,
+    "alignment": "left",
+    "max_width": "760px"
+  },
+  "animation": {
+    "enabled": true,
+    "hover": "none",
+    "duration": "250ms",
+    "reduced_motion_fallback": "none"
+  },
+  "accessibility": {
+    "semantic_region": "section",
+    "heading_level": "h2",
+    "keyboard_focus": true,
+    "visible_focus": true
+  },
+  "performance": {
+    "lazy_load_images": true,
+    "defer_noncritical_js": true
+  },
+  "media": {
+    "desktop": {
+      "source": "image_or_video",
+      "url": "",
+      "aspect_ratio": "16:6",
+      "object_fit": "cover"
+    },
+    "tablet": {
+      "source": "image_or_video",
+      "url": "",
+      "aspect_ratio": "16:8",
+      "object_fit": "cover"
+    },
+    "mobile": {
+      "source": "image_or_video",
+      "url": "",
+      "aspect_ratio": "4:5",
+      "object_fit": "cover"
+    },
+    "mobile_fallback_to_desktop": true
+  },
+  "content_position": {
+    "desktop": "center-left",
+    "tablet": "center",
+    "mobile": "bottom-center"
+  },
+  "content_box": {
+    "max_width": "620px",
+    "padding": "32px",
+    "background": "transparent",
+    "radius": "0px"
+  },
+  "cta": {
+    "enabled": true,
+    "primary": {
+      "text": "",
+      "url": "",
+      "style": "primary"
+    },
+    "secondary": {
+      "enabled": false,
+      "text": "",
+      "url": "",
+      "style": "secondary"
+    }
+  },
+  "carousel": {
+    "enabled": true,
+    "loop": true,
+    "autoplay": true,
+    "delay": 5000,
+    "pause_on_hover": true,
+    "arrows": true,
+    "dots": true,
+    "swipe": true,
+    "keyboard": true
+  },
+  "height": {
+    "desktop": "clamp(420px,42vw,680px)",
+    "tablet": "clamp(360px,52vw,540px)",
+    "mobile": "clamp(360px,125vw,560px)"
+  },
+  "preload": {
+    "desktop": true,
+    "tablet": true,
+    "mobile": true
+  }
+}
